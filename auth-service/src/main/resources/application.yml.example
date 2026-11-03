@@ -1,0 +1,33 @@
+# Copy this file to application.yml (same directory) before running auth-service.
+# application.yml itself is gitignored so machine-specific values (datasource, admin
+# emails) never get committed. Secrets live in the gitignored .env.key.
+
+server:
+  port: 9997
+
+spring:
+  application:
+    name: auth-service
+  config:
+    import:
+      - optional:file:.env.key[.properties]
+      - optional:file:../.env.key[.properties]
+  datasource:
+    url: jdbc:postgresql://localhost:5434/auth
+    username: auth
+    password: auth
+
+auth:
+  google:
+    client-id: ${AUTH_GOOGLE_CLIENT_ID:}
+    client-secret: ${AUTH_GOOGLE_CLIENT_SECRET:}
+    timeout: 10s
+  token:
+    access-ttl: 1h
+    refresh-ttl: 7d
+    refresh-reuse-grace: 10s
+    pepper: ${AUTH_TOKEN_PEPPER:}
+  device:
+    scope: openid email
+  # Emails granted the ADMIN role on login.
+  bootstrap-admin-emails: []

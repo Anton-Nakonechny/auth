@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Boot 3.4.x baseline: auth-client must run on consumer apps on Boot 3.4 and 3.5. -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.4.8</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.auth</groupId>
+    <artifactId>auth-parent</artifactId>
+    <version>0.1.0</version>
+    <packaging>pom</packaging>
+    <name>auth-parent</name>
+    <description>Google device-flow sign-in: auth-service (REST + Postgres) and auth-client (consumer library)</description>
+
+    <modules>
+        <module>auth-service</module>
+        <module>auth-client</module>
+    </modules>
+
+    <properties>
+        <java.version>21</java.version>
+        <google-api-client.version>2.7.2</google-api-client.version>
+        <!-- Boot 3.4.8 manages 1.20.6, whose docker-java speaks API 1.32; Docker Engine 29 requires >= 1.41.
+             1.21.4 negotiates a supported version. Test scope only, so consumers are unaffected. -->
+        <testcontainers.version>1.21.4</testcontainers.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Only for GoogleIdTokenVerifier; no other Google API is called. -->
+            <dependency>
+                <groupId>com.google.api-client</groupId>
+                <artifactId>google-api-client</artifactId>
+                <version>${google-api-client.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

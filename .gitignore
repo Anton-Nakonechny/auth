@@ -1,0 +1,10 @@
+target/
+.env
+.env.key
+auth-service/src/main/resources/application.yml
+*.log
+.DS_Store
+.idea/
+*.iml
+*.swp
+client_secret_*

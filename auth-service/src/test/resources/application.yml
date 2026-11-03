@@ -1,0 +1,11 @@
+# Committed test config. Shadows the gitignored main application.yml (test-classes is
+# first on the classpath), so `mvn test` never depends on a developer's local file.
+# The datasource comes from Testcontainers via @ServiceConnection.
+auth:
+  google:
+    client-id: test-client-id
+    client-secret: test-client-secret
+  token:
+    pepper: test-pepper-test-pepper-test-pepper-0123456789
+  bootstrap-admin-emails:
+    - admin@example.com
