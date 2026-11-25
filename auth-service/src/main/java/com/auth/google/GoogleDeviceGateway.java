@@ -5,6 +5,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.security.GeneralSecurityException;
 import java.time.Duration;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
@@ -120,7 +121,8 @@ public class GoogleDeviceGateway {
                     .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                     .body(form)
                     .exchange((request, response) -> new Reply(response.getStatusCode().value(), json(response.getBody().readAllBytes())));
-        } catch (RestClientException e) {
+        } catch (RestClientException | CancellationException e) {
+            // the JDK client surfaces a read timeout as a bare CancellationException on some Spring versions
             throw new GoogleAuthException("Google is unreachable", e);
         }
     }
