@@ -8,7 +8,7 @@ Shared Google sign-in for LAN apps. Uses Google's OAuth **device flow** ("TVs an
 Limited Input devices" client) because the apps are reached over plain `http://` on a
 local hostname, which Google's redirect flow rejects.
 
-Multi-module Maven build (parent `com.auth:auth-parent:0.1.0`, Java 21, **Spring Boot
+Multi-module Maven build (parent `com.auth:auth-parent:0.1.1`, Java 21, **Spring Boot
 3.4.x baseline** — the library must run on consumer apps on Boot 3.4 and 3.5):
 
 - **`auth-service`** — Spring Boot REST service, port 9997, LAN-internal. The only
@@ -22,7 +22,7 @@ Multi-module Maven build (parent `com.auth:auth-parent:0.1.0`, Java 21, **Spring
 ```bash
 docker compose up -d     # local Postgres 17 on :5434 for ./run.sh; tests don't need it
 mvn test                 # whole reactor; auth-service tests start Postgres via Testcontainers (Docker must run)
-mvn install              # publishes com.auth:auth-client:0.1.0 to the local Maven repo for consumer apps
+mvn install              # publishes com.auth:auth-client:0.1.1 to the local Maven repo for consumer apps
 ./run.sh                 # auth-service on 9997
 mvn -pl auth-service test -Dtest=AuthApiTest#me_validAccess_returnsUser   # single test
 ```
@@ -83,6 +83,8 @@ methods named `methodName_condition_expectedBehavior`.
 - `BearerAuthFilter`: no / non-Bearer `Authorization` → anonymous pass-through; valid → request
   attribute `AuthenticatedUser.REQUEST_ATTRIBUTE`; rejected → 401 `{"message":"Session expired"}`;
   auth-service down or answering an unreadable 200 → 503. Skips `/api/auth/*` so the proxy can forward stale tokens (logout).
-- Controllers take `Optional<AuthenticatedUser>`; `AuthenticatedUser.from(request)` for filters.
+- Controllers take `Optional<AuthenticatedUser>`; `AuthenticatedUser.from(request)` for filters;
+  `AuthenticatedUser.current()` (via `RequestContextHolder`) where no request is at hand — empty off
+  the request thread, so pass ids explicitly into `@Async`/executor work.
 - `AuthClient.authenticate(token)` caches accepted tokens only (never 401s), capped at the
   token's own `expiresAt`; `evict(token)` on proxied logout. Consumers' tests `@MockitoBean` it.

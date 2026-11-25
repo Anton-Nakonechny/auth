@@ -14,7 +14,7 @@
 
     <groupId>com.auth</groupId>
     <artifactId>auth-parent</artifactId>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
     <packaging>pom</packaging>
     <name>auth-parent</name>
     <description>Google device-flow sign-in: auth-service (REST + Postgres) and auth-client (consumer library)</description>
