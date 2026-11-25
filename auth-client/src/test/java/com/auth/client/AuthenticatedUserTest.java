@@ -37,6 +37,18 @@ class AuthenticatedUserTest {
     }
 
     @Test
+    void current_requestCompleted_returnsEmpty() {
+        var user = new AuthenticatedUser(UUID.randomUUID(), "a@example.com", Set.of(), Optional.empty());
+        var request = new MockHttpServletRequest();
+        request.setAttribute(AuthenticatedUser.REQUEST_ATTRIBUTE, user);
+        var attributes = new ServletRequestAttributes(request);
+        RequestContextHolder.setRequestAttributes(attributes);
+        attributes.requestCompleted();
+
+        assertThat(AuthenticatedUser.current()).isEmpty();
+    }
+
+    @Test
     void current_noRequestBound_returnsEmpty() {
         assertThat(AuthenticatedUser.current()).isEmpty();
     }

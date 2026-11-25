@@ -70,6 +70,23 @@ class AuthClientWebTest {
     }
 
     @Test
+    void current_validBearer_returnsUserInsideRequest() {
+        AUTH.reply("GET /api/auth/me", 200, FakeAuthService.meJson(ID, "user@example.com", "[]", "null"));
+
+        var resp = get("/whoami-current", "valid-token-current");
+
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(resp.getBody()).isEqualTo(ID + " user@example.com");
+    }
+
+    @Test
+    void current_noAuthorizationHeader_returnsEmptyInsideRequest() {
+        var resp = rest.getForEntity("/whoami-current", String.class);
+
+        assertThat(resp.getBody()).isEqualTo("anonymous");
+    }
+
+    @Test
     void request_invalidBearer_returns401SessionExpired() {
         AUTH.reply("GET /api/auth/me", 401, "{\"message\":\"Session expired\"}");
 
