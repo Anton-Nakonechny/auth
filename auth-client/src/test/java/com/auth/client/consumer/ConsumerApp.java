@@ -17,6 +17,16 @@ public class ConsumerApp {
 
         @GetMapping("/whoami")
         String whoami(Optional<AuthenticatedUser> user) {
+            return describe(user);
+        }
+
+        /** No request parameter — the user comes from {@link AuthenticatedUser#current()}, as in a service bean. */
+        @GetMapping("/whoami-current")
+        String whoamiCurrent() {
+            return describe(AuthenticatedUser.current());
+        }
+
+        private static String describe(Optional<AuthenticatedUser> user) {
             return user.map(u -> u.id() + " " + u.email()).orElse("anonymous");
         }
     }
